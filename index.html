@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clanware Archive</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="icon" type="image/svg+xml" href="Favicon.svg">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            color: #fff;
+            min-height: 100vh;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -1;
+            background: linear-gradient(rgba(24,26,27,0.8), rgba(24, 26, 27, 0.8)), url('blue-marble-bg.jpg') center center / cover no-repeat, #181a1b;
+            opacity: 1;
+        }
+        .container {
+            max-width: 900px;
+        }
+        .header {
+            background: transparent;
+        }
+        .file-viewer-section {
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.85);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 24px 0 rgba(44, 62, 80, 0.18);
+            border: 1.5px solid #23272a;
+        }
+        .file-viewer-content {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px 0 rgba(44, 62, 80, 0.18);
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .message-box {
+            background-color: #23272a;
+            color: #429bfb;
+            border: 1px solid #429bfb;
+        }
+        .drop-shadow {
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body class="p-0 m-0">
+    <header class="header text-white p-0 rounded-b-lg flex flex-col items-center" style="background: transparent;">
+        <div class="w-full flex flex-col items-center justify-center py-4">
+            <img src="Transparent Banner.svg" alt="Archive Logo"  style="max-width:340px; width:100%; height:auto; background:transparent;" />
+        </div>
+    </header>
+    <main id="main-files-container"></main>
+    <footer class="text-center text-gray-400 text-sm mt-10 pb-4">
+        &copy; 2025 Clanware. All rights reserved.
+        <p class="mt-2 text-blue-600 font-bold">
+            <a href="https://discord.gg/clanware" target="_blank" rel="noopener noreferrer" class="underline hover:text-blue-400">Join our Discord</a>
+        </p>
+        <p class="mt-4 text-xs text-gray-300 max-w-2xl mx-auto">
+            <strong>Disclaimer:</strong> Clanware does not endorse or condone any activity presented in the files shared on this site. Files are provided for awareness and documentation of exploiter and degenerate activities within the clanning community. If you believe any file is illegal or should be removed, please contact Clanware immediately for review and removal.
+        </p>
+    </footer>
+    <script>
+        const DIRECTUS_API_BASE = 'https://data.clanware.org/assets/';
+        const DIRECTUS_FILES_METADATA_API = 'https://data.clanware.org/files/';
+        function setMetaTag(property, content) {
+            let tag = document.querySelector(`meta[property='${property}']`);
+            if (!tag) {
+                tag = document.createElement('meta');
+                tag.setAttribute('property', property);
+                document.head.appendChild(tag);
+            }
+            tag.setAttribute('content', content);
+        }
+        function getUuidsFromUrl() {
+            const pathSegments = window.location.pathname.split('/').filter(Boolean);
+            const last = pathSegments[pathSegments.length - 1] || '';
+            if (last.includes(',')) {
+                return last.split(',').map(s => s.trim()).filter(Boolean);
+            }
+            if (/^[0-9a-fA-F-]{32,36}$/.test(last)) {
+                return [last];
+            }
+            const params = new URLSearchParams(window.location.search);
+            const param = params.get('uuid');
+            if (param && param.includes(',')) {
+                return param.split(',').map(s => s.trim()).filter(Boolean);
+            }
+            if (param) {
+                return [param];
+            }
+            return [];
+        }
+        async function loadFileCards() {
+            const uuids = getUuidsFromUrl();
+            const mainContainer = document.getElementById('main-files-container');
+            mainContainer.innerHTML = '';
+            if (!uuids.length) {
+                const errorSection = document.createElement('section');
+                errorSection.className = "container mx-auto my-2 p-8 bg-black bg-opacity-80 rounded-2xl shadow-2xl border border-gray-700 text-center";
+                errorSection.innerHTML = `<h2 class='text-3xl font-bold text-white mb-4 drop-shadow'>File Not Found</h2><p class='text-red-500'>No file ID provided in the URL. Please use a URL like <code>?uuid=YOUR_FILE_ID</code>.</p>`;
+                mainContainer.appendChild(errorSection);
+                return;
+            }
+            for (const uuid of uuids) {
+                const section = document.createElement('section');
+                section.className = "container mx-auto my-2 p-8 bg-black bg-opacity-80 rounded-2xl shadow-2xl border border-gray-700";
+                section.style.backdropFilter = 'blur(2px)';
+                const messageArea = document.createElement('div');
+                messageArea.className = 'message-box p-3 mb-4 rounded-md hidden';
+                section.appendChild(messageArea);
+                const title = document.createElement('h2');
+                title.className = 'text-3xl font-bold text-center text-white mb-4 drop-shadow';
+                title.textContent = `Loading ${uuid}...`;
+                section.appendChild(title);
+                const desc = document.createElement('p');
+                desc.className = 'text-center text-gray-300 mb-6';
+                section.appendChild(desc);
+                const viewer = document.createElement('div');
+                viewer.className = 'file-viewer-section p-4 mb-6 relative bg-black bg-opacity-90 rounded-xl border border-gray-800 shadow-lg flex items-center justify-center';
+                viewer.style.minHeight = '420px';
+                const loading = document.createElement('p');
+                loading.className = 'text-gray-400';
+                loading.textContent = 'Fetching file details...';
+                viewer.appendChild(loading);
+                section.appendChild(viewer);
+                const downloadSection = document.createElement('div');
+                downloadSection.className = 'text-center hidden';
+                const downloadBtn = document.createElement('a');
+                downloadBtn.className = 'inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition duration-300';
+                downloadBtn.textContent = 'Download File';
+                downloadSection.appendChild(downloadBtn);
+                section.appendChild(downloadSection);
+                mainContainer.appendChild(section);
+                try {
+                    const response = await fetch(DIRECTUS_FILES_METADATA_API + uuid);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    const fileData = await response.json();
+                    const file = fileData.data;
+                    if (!file) {
+                        title.textContent = "File Not Found";
+                        loading.textContent = 'File not found or access denied.';
+                        loading.className = 'text-red-500';
+                        continue;
+                    }
+                    title.textContent = file.title || file.filename_download || 'Unknown File';
+                    desc.textContent = file.description || '';
+                    const fileURL = DIRECTUS_API_BASE + file.id;
+                    const mimeType = file.type;
+                    viewer.innerHTML = '';
+                    if (mimeType.startsWith('image/')) {
+                        const img = document.createElement('img');
+                        img.src = fileURL;
+                        img.alt = file.title || file.filename_download;
+                        img.className = 'file-viewer-content';
+                        viewer.appendChild(img);
+                    } else if (mimeType.startsWith('video/')) {
+                        const video = document.createElement('video');
+                        video.src = fileURL;
+                        video.controls = true;
+                        video.preload = 'metadata';
+                        video.className = 'file-viewer-content';
+                        viewer.appendChild(video);
+                    } else if (mimeType === 'application/pdf') {
+                        const iframe = document.createElement('iframe');
+                        iframe.src = fileURL;
+                        iframe.title = file.title || file.filename_download;
+                        iframe.style.minHeight = '600px';
+                        iframe.style.height = '70vh';
+                        iframe.style.width = '100%';
+                        iframe.style.background = '#181a1b';
+                        iframe.style.borderRadius = '10px';
+                        viewer.appendChild(iframe);
+                    } else {
+                        const unsupportedText = document.createElement('p');
+                        unsupportedText.textContent = 'This file type cannot be displayed directly.';
+                        unsupportedText.className = 'text-white';
+                        viewer.appendChild(unsupportedText);
+                    }
+                    downloadBtn.href = fileURL;
+                    downloadBtn.download = file.filename_download || 'file';
+                    downloadSection.classList.remove('hidden');
+                } catch (error) {
+                    title.textContent = "Error Loading File";
+                    loading.textContent = `Error loading file: ${error.message}`;
+                    loading.className = 'text-red-500';
+                }
+            }
+        }
+        window.onload = loadFileCards;
+    </script>
+</body>
+</html>

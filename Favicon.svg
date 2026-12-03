@@ -1,0 +1,29 @@
+<svg width="2048" height="2048" viewBox="0 0 2048 2048" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_908_6)">
+<circle cx="1024" cy="1024" r="1024" fill="white"/>
+<rect x="376.088" y="564.712" width="753.357" height="152.5" transform="rotate(-30 376.088 564.712)" fill="black"/>
+<rect x="583.678" y="768.356" width="513.771" height="152.504" transform="rotate(-30 583.678 768.356)" fill="black"/>
+<rect x="948.238" y="1728.19" width="836.929" height="152.504" transform="rotate(-30 948.238 1728.19)" fill="#429BFB"/>
+<rect x="1597.4" y="1441.8" width="522.912" height="152.504" transform="rotate(-90 1597.4 1441.8)" fill="#429BFB"/>
+<rect x="1028.68" y="511.437" width="427.49" height="152.504" transform="rotate(30 1028.68 511.437)" fill="black"/>
+<rect x="1246.39" y="725.179" width="405.351" height="152.504" transform="rotate(-30 1246.39 725.179)" fill="black"/>
+<rect x="948.229" y="1753.33" width="347.363" height="152.504" transform="rotate(-90 948.229 1753.33)" fill="#429BFB"/>
+<rect x="1028.6" y="188" width="678.965" height="152.5" transform="rotate(30 1028.6 188)" fill="black"/>
+<rect x="583.689" y="1278.89" width="510.519" height="149.464" transform="rotate(-90 583.689 1278.89)" fill="black"/>
+<path d="M1605.57 521.131L1756.46 605.306L1669.38 657.001L1602.87 614.537L1605.57 521.131Z" fill="black"/>
+<path d="M1749.91 834.422L1749.91 1007.63L1665.49 958.026L1597.4 918.864L1749.91 834.422Z" fill="#429BFB"/>
+<rect width="836.929" height="152.504" transform="matrix(-0.866025 -0.5 -0.5 0.866025 1100.73 1728.19)" fill="#429BFB"/>
+<rect width="522.912" height="152.504" transform="matrix(4.37114e-08 -1 -1 -4.37114e-08 451.506 1441.8)" fill="#429BFB"/>
+<path d="M299 834.422L299 1007.63L383.414 958.026L451.509 918.864L299 834.422Z" fill="#429BFB"/>
+<path d="M449.232 522.503L299.231 609.106L384.395 657.41L452.357 696.8L449.232 522.503Z" fill="black"/>
+<path d="M1474.53 1108.87L1477.08 1281.63L1388.77 1232.07L1392.25 1154.27L1474.53 1108.87Z" fill="black"/>
+<path d="M1024.47 1552.62L1100.59 1602.78H948.357L1024.47 1552.62Z" fill="#429BFB"/>
+<rect x="956.49" y="1405.96" width="512.916" height="152.504" transform="rotate(-30 956.49 1405.96)" fill="black"/>
+<rect x="660.049" y="1146.82" width="518.293" height="152.504" transform="rotate(30 660.049 1146.82)" fill="black"/>
+</g>
+<defs>
+<clipPath id="clip0_908_6">
+<rect width="2048" height="2048" fill="white"/>
+</clipPath>
+</defs>
+</svg>
